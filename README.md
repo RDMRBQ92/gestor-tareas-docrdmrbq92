@@ -22,7 +22,7 @@ Aplicación de escritorio para Windows para gestionar las tareas del departament
 ## Estado por fases
 
 1. ✅ Base: tareas, asignación, comentarios, historial y tablero Kanban (datos locales de prueba).
-2. ⏳ Vistas: calendario, Gantt e histórico.
+2. ✅ Vistas: calendario mensual, diagrama de Gantt (días/semanas/meses) e histórico con filtros, estadísticas y exportación a Excel (CSV).
 3. ⏳ Correo saliente: avisos al asignar.
 4. ⏳ Correo entrante: de Gmail a tarea.
 5. ⏳ Conexión a Firebase y empaquetado `.exe` portable.

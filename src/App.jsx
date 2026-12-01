@@ -3,15 +3,18 @@ import { createLocalStore } from './data/localStore.js';
 import { CATEGORIES, USERS } from './constants.js';
 import KanbanBoard from './components/KanbanBoard.jsx';
 import TaskModal from './components/TaskModal.jsx';
+import CalendarView from './components/CalendarView.jsx';
+import GanttView from './components/GanttView.jsx';
+import HistoryView from './components/HistoryView.jsx';
 
 const store = createLocalStore();
 const USER_KEY = 'gestor-tareas-doc.user';
 
 const VIEWS = [
   { id: 'kanban', label: 'Kanban', ready: true },
-  { id: 'calendario', label: 'Calendario', ready: false },
-  { id: 'gantt', label: 'Gantt', ready: false },
-  { id: 'historico', label: 'Histórico', ready: false },
+  { id: 'calendario', label: 'Calendario', ready: true },
+  { id: 'gantt', label: 'Gantt', ready: true },
+  { id: 'historico', label: 'Histórico', ready: true },
   { id: 'bandeja', label: 'Bandeja Gmail', ready: false },
 ];
 
@@ -26,7 +29,8 @@ function readUser() {
 export default function App() {
   const [tasks, setTasks] = useState([]);
   const [currentUser, setCurrentUser] = useState(readUser);
-  const [editing, setEditing] = useState(null); // null | 'new' | id de tarea
+  const [view, setView] = useState('kanban');
+  const [editing, setEditing] = useState(null); // null | { id } | { defaults } para una nueva
   const [filters, setFilters] = useState({ category: '', person: '', search: '' });
 
   useEffect(() => store.subscribe(setTasks), []);
@@ -45,7 +49,9 @@ export default function App() {
     );
   }, [tasks, filters]);
 
-  const editingTask = editing && editing !== 'new' ? tasks.find((t) => t.id === editing) : null;
+  const editingTask = editing?.id ? tasks.find((t) => t.id === editing.id) : null;
+  const openTask = (id) => setEditing({ id });
+  const newTask = (defaults = {}) => setEditing({ defaults });
 
   const moveTask = (id, status) => {
     const changes = { status };
@@ -67,8 +73,10 @@ export default function App() {
           {VIEWS.map((v) => (
             <button
               key={v.id}
-              className={`view-tab${v.id === 'kanban' ? ' active' : ''}`}
+              className={`view-tab${v.id === view ? ' active' : ''}`}
               disabled={!v.ready}
+              onClick={() => setView(v.id)}
+              aria-current={v.id === view ? 'page' : undefined}
               title={v.ready ? '' : 'Disponible en una próxima fase'}
             >
               {v.label}
@@ -84,7 +92,7 @@ export default function App() {
               ))}
             </select>
           </label>
-          <button className="btn primary" onClick={() => setEditing('new')}>+ Nueva tarea</button>
+          <button className="btn primary" onClick={() => newTask()}>+ Nueva tarea</button>
         </div>
       </header>
 
@@ -125,13 +133,17 @@ export default function App() {
       </section>
 
       <main>
-        <KanbanBoard tasks={visibleTasks} onOpen={setEditing} onMove={moveTask} />
+        {view === 'kanban' && <KanbanBoard tasks={visibleTasks} onOpen={openTask} onMove={moveTask} />}
+        {view === 'calendario' && <CalendarView tasks={visibleTasks} onOpen={openTask} onCreate={newTask} />}
+        {view === 'gantt' && <GanttView tasks={visibleTasks} onOpen={openTask} />}
+        {view === 'historico' && <HistoryView tasks={visibleTasks} onOpen={openTask} />}
       </main>
 
       {editing && (
         <TaskModal
-          key={editing}
+          key={editing.id ?? 'new'}
           task={editingTask}
+          defaults={editing.defaults}
           currentUser={currentUser}
           onClose={() => setEditing(null)}
           onCreate={(data) => store.createTask(data, currentUser)}

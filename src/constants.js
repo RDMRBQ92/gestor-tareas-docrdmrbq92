@@ -69,4 +69,4 @@ export function formatDateTime(iso) {
   return d.toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' });
 }
 
-export const todayISO = () => new Date().toISOString().slice(0, 10);
+export { todayISO } from './dates.js';

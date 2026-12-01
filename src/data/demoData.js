@@ -1,10 +1,8 @@
 // Tareas de ejemplo para probar la app antes de conectar Firebase.
 
-const addDays = (n) => {
-  const d = new Date();
-  d.setDate(d.getDate() + n);
-  return d.toISOString().slice(0, 10);
-};
+import { addDays as shift, todayISO } from '../dates.js';
+
+const addDays = (n) => shift(todayISO(), n);
 
 const base = (createdBy) => {
   const at = new Date().toISOString();

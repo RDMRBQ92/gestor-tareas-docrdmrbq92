@@ -11,12 +11,12 @@ const EMPTY = {
 
 const EDITABLE = Object.keys(EMPTY);
 
-export default function TaskModal({ task, currentUser, onClose, onCreate, onUpdate, onComment }) {
+export default function TaskModal({ task, defaults, currentUser, onClose, onCreate, onUpdate, onComment }) {
   const isNew = !task;
   const [tab, setTab] = useState('detalles');
   const [form, setForm] = useState(() =>
     isNew
-      ? { ...EMPTY, assignee: currentUser }
+      ? { ...EMPTY, assignee: currentUser, ...defaults }
       : Object.fromEntries(EDITABLE.map((k) => [k, task[k] ?? '']))
   );
   const [error, setError] = useState('');
