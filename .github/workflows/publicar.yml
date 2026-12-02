@@ -1,0 +1,39 @@
+# Publica una versión descargable para Windows.
+# Se ejecuta al subir una etiqueta de versión, por ejemplo:
+#   git tag v0.2.0 && git push origin v0.2.0
+# Compila el .exe portable en Windows y lo adjunta a una "Release" de GitHub.
+name: Publicar versión
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Compilar ejecutable portable
+        run: npm run dist:win
+
+      - name: Publicar descarga
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" release/*.exe \
+            --title "$GITHUB_REF_NAME · Gestor de Tareas" \
+            --notes-file .github/release-notes.md \
+            --prerelease
