@@ -12,6 +12,7 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
+const { registerGmail } = require('./gmail.cjs');
 
 const PORT = 47321; // fijo: la sesión guardada depende del origen (puerto incluido)
 const ORIGIN = `http://localhost:${PORT}`;
@@ -128,6 +129,8 @@ ipcMain.handle('google-sign-in', () => {
     shell.openExternal(`${ORIGIN}/login.html?state=${state}`);
   });
 });
+
+registerGmail(ipcMain);
 
 function createWindow() {
   win = new BrowserWindow({

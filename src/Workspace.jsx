@@ -5,13 +5,14 @@ import TaskModal from './components/TaskModal.jsx';
 import CalendarView from './components/CalendarView.jsx';
 import GanttView from './components/GanttView.jsx';
 import HistoryView from './components/HistoryView.jsx';
+import InboxView from './components/InboxView.jsx';
 
 const VIEWS = [
   { id: 'kanban', label: 'Kanban', ready: true },
   { id: 'calendario', label: 'Calendario', ready: true },
   { id: 'gantt', label: 'Gantt', ready: true },
   { id: 'historico', label: 'Histórico', ready: true },
-  { id: 'bandeja', label: 'Bandeja Gmail', ready: false },
+  { id: 'bandeja', label: 'Bandeja Gmail', ready: true },
 ];
 
 const errorMessage = (err) =>
@@ -24,7 +25,8 @@ const errorMessage = (err) =>
 // - currentUser: id del usuario actual
 // - onChangeUser: solo en modo prueba, para cambiar de usuario
 // - onSignOut: solo con Firebase
-export default function Workspace({ store, currentUser, onChangeUser, onSignOut, demo }) {
+// - gmail: cliente de Gmail (null si no está disponible) y userEmail para sugerir la cuenta
+export default function Workspace({ store, currentUser, onChangeUser, onSignOut, demo, gmail, userEmail }) {
   const [tasks, setTasks] = useState([]);
   const [users, setUsersState] = useState(getUsers());
   const [loaded, setLoaded] = useState(false);
@@ -173,6 +175,9 @@ export default function Workspace({ store, currentUser, onChangeUser, onSignOut,
         {loaded && view === 'calendario' && <CalendarView tasks={visibleTasks} onOpen={openTask} onCreate={newTask} />}
         {loaded && view === 'gantt' && <GanttView tasks={visibleTasks} onOpen={openTask} />}
         {loaded && view === 'historico' && <HistoryView tasks={visibleTasks} onOpen={openTask} />}
+        {loaded && view === 'bandeja' && (
+          <InboxView gmail={gmail} tasks={tasks} userEmail={userEmail} onConvert={newTask} onOpenTask={openTask} />
+        )}
       </main>
 
       {editing && (

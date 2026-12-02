@@ -1,6 +1,7 @@
 import { Suspense, lazy, useMemo, useState } from 'react';
 import Workspace from './Workspace.jsx';
 import { DEMO_USERS, createLocalStore } from './data/localStore.js';
+import { demoGmail } from './gmailClient.js';
 
 // Modo prueba (npm run demo): datos locales de ejemplo, sin Firebase.
 const DEMO = import.meta.env.MODE === 'demo';
@@ -11,6 +12,7 @@ const USER_KEY = 'gestor-tareas-doc.user';
 
 function DemoApp() {
   const store = useMemo(() => createLocalStore(), []);
+  const gmail = useMemo(() => demoGmail(), []);
   const [user, setUser] = useState(() => {
     try { return localStorage.getItem(USER_KEY) || DEMO_USERS[0].id; } catch { return DEMO_USERS[0].id; }
   });
@@ -18,7 +20,7 @@ function DemoApp() {
     setUser(id);
     try { localStorage.setItem(USER_KEY, id); } catch { /* opcional */ }
   };
-  return <Workspace store={store} currentUser={user} onChangeUser={change} demo />;
+  return <Workspace store={store} currentUser={user} onChangeUser={change} demo gmail={gmail} />;
 }
 
 export default function App() {

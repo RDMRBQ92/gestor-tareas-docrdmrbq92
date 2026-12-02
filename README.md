@@ -24,8 +24,8 @@ Aplicación de escritorio para Windows para gestionar las tareas del departament
 1. ✅ Base: tareas, asignación, comentarios, historial y tablero Kanban.
 2. ✅ Vistas: calendario mensual, diagrama de Gantt (días/semanas/meses) e histórico con filtros, estadísticas y exportación a Excel (CSV).
 3. ✅ Datos compartidos en Firebase con inicio de sesión de Google y app de escritorio portable para Windows.
-4. ⏳ Correo saliente: avisos al asignar.
-5. ⏳ Correo entrante: de Gmail a tarea.
+4. ✅ Bandeja de Gmail: ver correos dentro de la app y convertirlos en tareas (solo lectura).
+5. ⏳ Correo saliente: avisos al asignar.
 
 ## Quién puede entrar
 
@@ -61,4 +61,7 @@ npm run app    # app de escritorio (Electron) en este equipo
 - `src/data/firebaseStore.js`: datos en Firestore (`tasks`, `users`, `meta/counter`).
 - `src/data/localStore.js`: datos locales del modo prueba.
 - `src/data/taskLogic.js`: creación, edición, comentarios e historial de tareas.
+- `electron/gmail.cjs`: acceso a Gmail (OAuth de escritorio con PKCE; el permiso se guarda cifrado en el equipo).
+- `electron/google-oauth.json`: cliente OAuth de Google de tipo "App de escritorio".
+- `src/components/InboxView.jsx`: bandeja de Gmail.
 - `electron/main.cjs`: app de escritorio, servidor local en `http://localhost:47321` e inicio de sesión vía navegador (`login.html`).

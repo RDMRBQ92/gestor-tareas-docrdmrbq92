@@ -13,6 +13,7 @@ const EDITABLE = Object.keys(EMPTY);
 
 export default function TaskModal({ task, defaults, currentUser, onClose, onCreate, onUpdate, onComment }) {
   const isNew = !task;
+  const emailRef = task?.emailRef ?? defaults?.emailRef ?? null;
   const [tab, setTab] = useState('detalles');
   const [form, setForm] = useState(() =>
     isNew
@@ -90,13 +91,19 @@ export default function TaskModal({ task, defaults, currentUser, onClose, onCrea
 
         {tab === 'detalles' && (
           <form className="form" onSubmit={save}>
+            {emailRef && (
+              <div className="email-ref full">
+                <span>✉ {isNew ? 'Se creará a partir del correo de' : 'Creada a partir del correo de'} <strong>{emailRef.from}</strong> · {formatDateTime(emailRef.date)}</span>
+                {emailRef.link && <a href={emailRef.link} target="_blank" rel="noreferrer">Abrir en Gmail ↗</a>}
+              </div>
+            )}
             <label className="full">
               Título *
               <input value={form.title} onChange={set('title')} autoFocus={isNew} maxLength={150} />
             </label>
             <label className="full">
               Descripción
-              <textarea rows={4} value={form.description} onChange={set('description')} />
+              <textarea rows={emailRef ? 8 : 4} value={form.description} onChange={set('description')} />
             </label>
             <label>
               Categoría *

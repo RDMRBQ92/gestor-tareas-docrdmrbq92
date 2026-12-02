@@ -1,0 +1,5 @@
+{
+  "_comentario": "Cliente OAuth de Google de tipo 'App de escritorio' (Google Cloud > Google Auth Platform > Clientes). En apps de escritorio Google no considera confidencial este secreto.",
+  "clientId": "PEGAR_AQUI_EL_ID_DE_CLIENTE",
+  "clientSecret": "PEGAR_AQUI_EL_SECRETO"
+}

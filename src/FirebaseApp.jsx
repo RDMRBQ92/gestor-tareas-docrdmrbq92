@@ -3,6 +3,7 @@ import Workspace from './Workspace.jsx';
 import { ROLES } from './constants.js';
 import { logOut, onUser, signIn } from './firebase.js';
 import { createFirebaseStore, getProfile, saveProfile } from './data/firebaseStore.js';
+import { desktopGmail } from './gmailClient.js';
 
 const describe = (err) => {
   if (err?.code === 'permission-denied') {
@@ -22,6 +23,7 @@ const describe = (err) => {
 export default function FirebaseApp() {
   const [state, setState] = useState({ step: 'loading' });
   const store = useMemo(() => createFirebaseStore(), []);
+  const gmail = useMemo(() => desktopGmail(), []);
 
   useEffect(() => onUser(async (user) => {
     if (!user) return setState({ step: 'signedOut' });
@@ -59,7 +61,15 @@ export default function FirebaseApp() {
       />
     );
   }
-  return <Workspace store={store} currentUser={state.profile.id} onSignOut={logOut} />;
+  return (
+    <Workspace
+      store={store}
+      currentUser={state.profile.id}
+      onSignOut={logOut}
+      gmail={gmail}
+      userEmail={state.user.email}
+    />
+  );
 }
 
 function Brand() {

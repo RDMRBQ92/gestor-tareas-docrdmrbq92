@@ -22,6 +22,7 @@ export function buildTask(data, userId, number) {
     dueDate: data.dueDate || '',
     progress: Number(data.progress) || 0,
     origin: data.origin ?? 'manual',
+    emailRef: data.emailRef ?? null,
     createdAt: now,
     updatedAt: now,
     comments: [],
