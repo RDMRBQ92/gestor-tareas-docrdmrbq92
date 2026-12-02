@@ -53,6 +53,23 @@ jobs:
           node-version: 22
           cache: npm
 
+      - name: Insertar el secreto del cliente de Google (Gmail)
+        if: steps.version.outputs.publicar == 'si'
+        env:
+          GOOGLE_OAUTH_CLIENT_SECRET: ${{ secrets.GOOGLE_OAUTH_CLIENT_SECRET }}
+        run: |
+          if [ -z "$GOOGLE_OAUTH_CLIENT_SECRET" ]; then
+            echo "::error::Falta el secreto GOOGLE_OAUTH_CLIENT_SECRET (Settings → Secrets and variables → Actions)."
+            exit 1
+          fi
+          node -e "
+            const fs = require('fs');
+            const f = 'electron/google-oauth.json';
+            const cfg = JSON.parse(fs.readFileSync(f, 'utf8'));
+            cfg.clientSecret = process.env.GOOGLE_OAUTH_CLIENT_SECRET;
+            fs.writeFileSync(f, JSON.stringify(cfg, null, 2));
+          "
+
       - name: Instalar dependencias
         if: steps.version.outputs.publicar == 'si'
         run: npm ci

@@ -1,5 +1,5 @@
 {
-  "_comentario": "Cliente OAuth de Google de tipo 'App de escritorio' (Google Cloud > Google Auth Platform > Clientes). En apps de escritorio Google no considera confidencial este secreto.",
-  "clientId": "PEGAR_AQUI_EL_ID_DE_CLIENTE",
-  "clientSecret": "PEGAR_AQUI_EL_SECRETO"
+  "_comentario": "Cliente OAuth de Google de tipo 'App de escritorio'. El secreto NO se guarda en el repositorio: GitHub Actions lo inserta al compilar desde el secreto GOOGLE_OAUTH_CLIENT_SECRET. Para compilar en local, ponlo aquí sin subirlo.",
+  "clientId": "514244301453-r1gk90u5r71n3q49pf6knt4ujr7avbj2.apps.googleusercontent.com",
+  "clientSecret": ""
 }
