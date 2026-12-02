@@ -14,12 +14,14 @@ export const STATUSES = [
   { id: 'finalizacion', code: 5, label: 'Finalización' },
 ];
 
-// Usuarios provisionales. En la fase de Firebase se sustituyen por las
-// cuentas reales de Google Workspace.
-export const USERS = [
-  { id: 'manager', name: 'Manager', role: 'Manager', email: 'manager@empresa.com' },
-  { id: 'tecnico', name: 'Técnico', role: 'Técnico', email: 'tecnico@empresa.com' },
-];
+export const ROLES = { manager: 'Manager', tecnico: 'Técnico' };
+
+// Usuarios: se cargan desde Firestore (colección users) al iniciar sesión.
+let users = [];
+export const setUsers = (list) => {
+  users = [...list].sort((a, b) => a.name.localeCompare(b.name, 'es'));
+};
+export const getUsers = () => users;
 
 export const ORIGINS = {
   manual: 'Creada en la app',
@@ -39,7 +41,7 @@ export const FIELD_LABELS = {
 };
 
 export const byId = (list, id) => list.find((x) => x.id === id);
-export const userName = (id) => byId(USERS, id)?.name ?? '—';
+export const userName = (id) => byId(users, id)?.name ?? '—';
 export const categoryOf = (id) => byId(CATEGORIES, id);
 export const statusOf = (id) => byId(STATUSES, id);
 export const formatNumber = (n) => `#${String(n).padStart(4, '0')}`;

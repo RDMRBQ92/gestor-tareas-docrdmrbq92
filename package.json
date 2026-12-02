@@ -6,15 +6,43 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "demo": "vite --mode demo",
     "build": "vite build",
-    "preview": "vite preview"
-  },
-  "dependencies": {
-    "react": "18.3.1",
-    "react-dom": "18.3.1"
+    "build:demo": "vite build --mode demo",
+    "preview": "vite preview",
+    "app": "vite build && electron .",
+    "dist:win": "vite build && electron-builder --win portable --x64"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "4.3.4",
+    "electron": "33.2.1",
+    "electron-builder": "25.1.8",
+    "firebase": "11.0.2",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
     "vite": "5.4.11"
+  },
+  "main": "electron/main.cjs",
+  "author": "Departamento de Documentación y Formación",
+  "build": {
+    "appId": "es.departamento.gestortareas",
+    "productName": "Gestor de Tareas",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "portable"
+      ],
+      "signAndEditExecutable": false
+    },
+    "portable": {
+      "artifactName": "GestorTareas-${version}-portable.exe"
+    }
   }
 }

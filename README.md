@@ -15,23 +15,50 @@ Aplicación de escritorio para Windows para gestionar las tareas del departament
 
 ## Tecnología
 
-- React + Vite (interfaz), Electron para la versión portable `.exe` de Windows.
+- React + Vite (interfaz) y Electron para la versión portable `.exe` de Windows.
 - Firebase (Firestore + Authentication con Google) como base de datos compartida.
 - API de Gmail (app interna de Google Workspace).
 
 ## Estado por fases
 
-1. ✅ Base: tareas, asignación, comentarios, historial y tablero Kanban (datos locales de prueba).
+1. ✅ Base: tareas, asignación, comentarios, historial y tablero Kanban.
 2. ✅ Vistas: calendario mensual, diagrama de Gantt (días/semanas/meses) e histórico con filtros, estadísticas y exportación a Excel (CSV).
-3. ⏳ Correo saliente: avisos al asignar.
-4. ⏳ Correo entrante: de Gmail a tarea.
-5. ⏳ Conexión a Firebase y empaquetado `.exe` portable.
+3. ✅ Datos compartidos en Firebase con inicio de sesión de Google y app de escritorio portable para Windows.
+4. ⏳ Correo saliente: avisos al asignar.
+5. ⏳ Correo entrante: de Gmail a tarea.
 
-## Desarrollo
+## Quién puede entrar
+
+El acceso lo controlan **solo las reglas de Firestore** (ver `firestore.rules`): únicamente los correos de esa lista pueden leer o escribir. La primera vez que alguien entra, la app le pide su nombre y su rol (manager o técnico) y crea su perfil.
+
+Para pasar a las cuentas definitivas basta con cambiar los correos de las reglas en la consola de Firebase; no hay que tocar el código.
+
+## Uso
+
+### App de escritorio (Windows)
 
 ```bash
 npm install
-npm run dev
+npm run dist:win
 ```
 
-Los datos de la fase 1 se guardan en el navegador (`src/data/localStore.js`). Ese módulo se sustituirá por uno de Firebase con la misma interfaz.
+Genera `release/GestorTareas-<versión>-portable.exe`, que se ejecuta sin instalar. Al no estar firmado, Windows puede mostrar "Windows protegió su PC": pulsa *Más información → Ejecutar de todas formas*.
+
+Al pulsar **Entrar con Google** se abre el navegador del sistema para iniciar sesión (Google no permite hacerlo dentro de la ventana de la app) y después la sesión queda guardada en la app.
+
+### Desarrollo
+
+```bash
+npm run dev    # con Firebase, en el navegador
+npm run demo   # modo prueba con datos de ejemplo locales, sin Firebase
+npm run app    # app de escritorio (Electron) en este equipo
+```
+
+## Estructura
+
+- `src/Workspace.jsx`: espacio de trabajo (vistas, filtros, edición).
+- `src/FirebaseApp.jsx`: acceso con Google y perfil de usuario.
+- `src/data/firebaseStore.js`: datos en Firestore (`tasks`, `users`, `meta/counter`).
+- `src/data/localStore.js`: datos locales del modo prueba.
+- `src/data/taskLogic.js`: creación, edición, comentarios e historial de tareas.
+- `electron/main.cjs`: app de escritorio, servidor local en `http://localhost:47321` e inicio de sesión vía navegador (`login.html`).

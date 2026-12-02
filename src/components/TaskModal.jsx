@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
-  CATEGORIES, ORIGINS, STATUSES, USERS,
+  CATEGORIES, ORIGINS, STATUSES, getUsers,
   formatDateTime, formatNumber, userName,
 } from '../constants.js';
 
@@ -21,6 +21,7 @@ export default function TaskModal({ task, defaults, currentUser, onClose, onCrea
   );
   const [error, setError] = useState('');
   const [comment, setComment] = useState('');
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     const onKey = (e) => { if (e.key === 'Escape') onClose(); };
@@ -37,16 +38,26 @@ export default function TaskModal({ task, defaults, currentUser, onClose, onCrea
     if (form.startDate && form.dueDate && form.dueDate < form.startDate) {
       return setError('La fecha límite no puede ser anterior a la de inicio.');
     }
-    if (isNew) await onCreate(form);
-    else await onUpdate(task.id, { ...form, title: form.title.trim() });
-    onClose();
+    setSaving(true);
+    try {
+      if (isNew) await onCreate(form);
+      else await onUpdate(task.id, { ...form, title: form.title.trim() });
+      onClose();
+    } catch (err) {
+      setError(`No se ha podido guardar: ${err?.message ?? err}`);
+      setSaving(false);
+    }
   };
 
   const sendComment = async (e) => {
     e.preventDefault();
     if (!comment.trim()) return;
-    await onComment(task.id, comment);
-    setComment('');
+    try {
+      await onComment(task.id, comment);
+      setComment('');
+    } catch (err) {
+      setError(`No se ha podido enviar el comentario: ${err?.message ?? err}`);
+    }
   };
 
   return (
@@ -103,14 +114,14 @@ export default function TaskModal({ task, defaults, currentUser, onClose, onCrea
             <label>
               Responsable (ejecución)
               <select value={form.assignee} onChange={set('assignee')}>
-                {USERS.map((u) => <option key={u.id} value={u.id}>{u.name}{u.id === currentUser ? ' (yo)' : ''}</option>)}
+                {getUsers().map((u) => <option key={u.id} value={u.id}>{u.name}{u.id === currentUser ? ' (yo)' : ''}</option>)}
               </select>
             </label>
             <label>
               Revisor / confirmación
               <select value={form.reviewer} onChange={set('reviewer')}>
                 <option value="">Sin revisor</option>
-                {USERS.map((u) => <option key={u.id} value={u.id}>{u.name}{u.id === currentUser ? ' (yo)' : ''}</option>)}
+                {getUsers().map((u) => <option key={u.id} value={u.id}>{u.name}{u.id === currentUser ? ' (yo)' : ''}</option>)}
               </select>
             </label>
             <label>
@@ -128,7 +139,9 @@ export default function TaskModal({ task, defaults, currentUser, onClose, onCrea
             {error && <p className="error full" role="alert">{error}</p>}
             <div className="actions full">
               <button type="button" className="btn ghost" onClick={onClose}>Cancelar</button>
-              <button type="submit" className="btn primary">{isNew ? 'Crear tarea' : 'Guardar cambios'}</button>
+              <button type="submit" className="btn primary" disabled={saving}>
+                {saving ? 'Guardando…' : isNew ? 'Crear tarea' : 'Guardar cambios'}
+              </button>
             </div>
           </form>
         )}
@@ -156,6 +169,7 @@ export default function TaskModal({ task, defaults, currentUser, onClose, onCrea
               />
               <button className="btn primary" type="submit" disabled={!comment.trim()}>Comentar</button>
             </form>
+            {error && <p className="error" role="alert">{error}</p>}
           </div>
         )}
 
