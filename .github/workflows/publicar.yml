@@ -1,39 +1,71 @@
-# Publica una versión descargable para Windows.
-# Se ejecuta al subir una etiqueta de versión, por ejemplo:
-#   git tag v0.2.0 && git push origin v0.2.0
-# Compila el .exe portable en Windows y lo adjunta a una "Release" de GitHub.
+# Publica una versión descargable para Windows en "Releases".
+#
+# Se ejecuta:
+#  - automáticamente al subir a main un cambio del número de versión
+#    ("version" en package.json), o de este archivo;
+#  - a mano desde GitHub: pestaña Actions → Publicar versión → Run workflow.
+#
+# Si la versión ya está publicada, no hace nada. Si no, compila el .exe
+# portable en Windows y crea la Release vX.Y.Z con el ejecutable adjunto.
 name: Publicar versión
 
 on:
   push:
-    tags: ['v*']
+    branches: [main]
+    paths:
+      - package.json
+      - .github/workflows/publicar.yml
+  workflow_dispatch:
 
 permissions:
   contents: write
 
+concurrency:
+  group: publicar
+  cancel-in-progress: false
+
 jobs:
   windows:
     runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
 
+      - name: Comprobar si la versión ya está publicada
+        id: version
+        run: |
+          VERSION="v$(node -p "require('./package.json').version")"
+          echo "tag=$VERSION" >> "$GITHUB_OUTPUT"
+          if gh release view "$VERSION" > /dev/null 2>&1; then
+            echo "La versión $VERSION ya está publicada; no se hace nada."
+            echo "publicar=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "publicar=si" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/setup-node@v4
+        if: steps.version.outputs.publicar == 'si'
         with:
           node-version: 22
           cache: npm
 
       - name: Instalar dependencias
+        if: steps.version.outputs.publicar == 'si'
         run: npm ci
 
       - name: Compilar ejecutable portable
+        if: steps.version.outputs.publicar == 'si'
         run: npm run dist:win
 
       - name: Publicar descarga
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
+        if: steps.version.outputs.publicar == 'si'
         run: |
-          gh release create "$GITHUB_REF_NAME" release/*.exe \
-            --title "$GITHUB_REF_NAME · Gestor de Tareas" \
+          gh release create "${{ steps.version.outputs.tag }}" release/*.exe \
+            --target "$GITHUB_SHA" \
+            --title "${{ steps.version.outputs.tag }} · Gestor de Tareas" \
             --notes-file .github/release-notes.md \
             --prerelease
